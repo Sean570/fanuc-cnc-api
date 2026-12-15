@@ -21,7 +21,8 @@ public class SingleThreadBlockingRunner
         _newTaskRunSignal = new ManualResetEventSlim(false);
         var contextThread = new Thread(ThreadLooper)
         {
-            Priority = ThreadPriority.Highest
+            Priority = ThreadPriority.Highest,
+            IsBackground = true
         };
         contextThread.Start();
     }
