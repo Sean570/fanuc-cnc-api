@@ -38,15 +38,7 @@ namespace l99.fanuc
     public class Focas
     {
         /* Axis define */
-#if FS30D
         public const short MAX_AXIS = 32;
-#elif M_AXIS2
-        public const short MAX_AXIS = 24;
-#elif FS15D
-        public const short MAX_AXIS = 10;
-#else
-        public const short MAX_AXIS = 8;
-#endif
 
         public const short ALL_AXES     = (-1);
         public const short ALL_SPINDLES = (-1);
@@ -8858,11 +8850,13 @@ namespace l99.fanuc
 
         /* read custom macro variables(IEEE double version) */
         [DllImport(FocasLibConstants.FileName, EntryPoint = "cnc_rdmacror2")]
-        public static extern short cnc_rdmacror2(ushort FlibHndl, int a, ref int b, [Out, MarshalAs(UnmanagedType.AsAny)] Object c);
+        public static extern short cnc_rdmacror2(ushort FlibHndl, int a, ref int b,
+            [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] double[] c);
 
         /* write custom macro variables(IEEE double version) */
         [DllImport(FocasLibConstants.FileName, EntryPoint = "cnc_wrmacror2")]
-        public static extern short cnc_wrmacror2(ushort FlibHndl, int a, ref int b, [In, MarshalAs(UnmanagedType.AsAny)] Object c);
+        public static extern short cnc_wrmacror2(ushort FlibHndl, int a, ref int b,
+            [In, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] double[] c);
 
         /* read P code macro variable */
         [DllImport(FocasLibConstants.FileName, EntryPoint = "cnc_rdpmacro")]

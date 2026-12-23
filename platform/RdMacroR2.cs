@@ -9,15 +9,19 @@ public partial class Platform
 
     public dynamic RdMacroR2(int number, int numberOfVariables = 1, CancellationToken cancellationToken = default)
     {
-        if (numberOfVariables < 1 || numberOfVariables > 5)
+        if (numberOfVariables < 1)
         {
-            throw new ArgumentOutOfRangeException(nameof(numberOfVariables), "The current native response structure supports one through five macros.");
+            throw new ArgumentOutOfRangeException(nameof(numberOfVariables), "At least one macro variable must be requested.");
         }
 
-        var macro = new Focas.IODBMR1();
+        var macro = new double[numberOfVariables];
         int count = numberOfVariables;
         var ndr = _nativeDispatch(() =>
             (Focas.focas_ret)Focas.cnc_rdmacror2(_handle, number, ref count, macro), cancellationToken: cancellationToken);
+        if (ndr.RC == Focas.EW_OK && (count < 0 || count > macro.Length))
+        {
+            throw new InvalidOperationException($"FANUC returned an invalid macro count ({count}) for a buffer of {macro.Length} values.");
+        }
 
         var nr = new
         {
@@ -28,7 +32,7 @@ public partial class Platform
             success = ndr.RC == Focas.EW_OK,
             rc = ndr.RC,
             request = new { number, numberOfVariables },
-            response = new { macro, numberOfVariables = count }
+            response = new { macro = macro.Take(count).ToArray(), numberOfVariables = count }
         };
 
         _logger.Trace($"Platform invocation result:\n{JObject.FromObject(nr)}");
